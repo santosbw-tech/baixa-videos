@@ -8,7 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
@@ -26,9 +25,9 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Corrigir compatibilidade Java
+      - name: Criar configuração Java 17
         run: |
-          cat > java17.gradle <<'EOF'
+          cat > "$GITHUB_WORKSPACE/java17.gradle" <<'EOF'
           allprojects {
             afterEvaluate {
               tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
@@ -43,7 +42,7 @@ jobs:
         run: |
           SETTINGS=$(find projeto \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
           PROJECT_DIR=$(dirname "$SETTINGS")
-          gradle -I java17.gradle -p "$PROJECT_DIR" assembleDebug
+          gradle -I "$GITHUB_WORKSPACE/java17.gradle" -p "$PROJECT_DIR" assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
