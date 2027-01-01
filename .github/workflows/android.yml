@@ -25,14 +25,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Ajustar Java para 17
+      - name: Ajustar compatibilidade
         run: |
           cat > "$GITHUB_WORKSPACE/java17.gradle" <<'EOF'
           allprojects {
-            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-              sourceCompatibility = '17'
-              targetCompatibility = '17'
-              options.release = 17
+            afterEvaluate {
+              def android = extensions.findByName("android")
+              if (android != null) {
+                android.compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+                }
+              }
             }
           }
           EOF
@@ -41,7 +45,7 @@ jobs:
         run: |
           SETTINGS=$(find projeto \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
           PROJECT_DIR=$(dirname "$SETTINGS")
-          gradle -I "$GITHUB_WORKSPACE/java17.gradle" -Pkotlin.jvm.target.validation.mode=warning -p "$PROJECT_DIR" assembleDebug
+          gradle -I "$GITHUB_WORKSPACE/java17.gradle" -p "$PROJECT_DIR" assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
