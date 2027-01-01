@@ -21,12 +21,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
       - name: Compilar APK
         run: |
-          GRADLEW=$(find projeto -name gradlew -type f | head -n 1)
-          cd "$(dirname "$GRADLEW")"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          SETTINGS=$(find projeto -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "Arquivo settings.gradle não encontrado"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
